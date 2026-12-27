@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="RouteVana abstract route R mark">
+  <defs>
+    <linearGradient id="rv-route-grad" x1="20" y1="108" x2="108" y2="24" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#173B65"/>
+      <stop offset="55%" stop-color="#25B779"/>
+      <stop offset="100%" stop-color="#25B779"/>
+    </linearGradient>
+  </defs>
+  <!-- Left transit spine & upper R loop -->
+  <path d="M 34 102 L 34 40 C 34 29 43 22 54 22 L 72 22 C 89 22 98 32 98 46 C 98 60 88 70 72 70 L 34 70"
+        fill="none" stroke="url(#rv-route-grad)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Lower diagonal express leg of R -->
+  <path d="M 56 70 L 95 102"
+        fill="none" stroke="#25B779" stroke-width="14" stroke-linecap="round"/>
+  <!-- Origin stop node (bottom-left) -->
+  <circle cx="34" cy="102" r="9" fill="#173B65" stroke="#FFFFFF" stroke-width="3.5"/>
+  <!-- Smart junction node (spine-crossbar hub) -->
+  <circle cx="34" cy="70" r="8" fill="#FFFFFF" stroke="#102D2B" stroke-width="4"/>
+  <!-- Eco destination node (bottom-right) -->
+  <circle cx="95" cy="102" r="9" fill="#25B779" stroke="#FFFFFF" stroke-width="3.5"/>
+</svg>

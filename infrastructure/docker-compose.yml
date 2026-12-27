@@ -1,0 +1,45 @@
+services:
+  postgis:
+    image: postgis/postgis:16-3.4-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-routevana}
+      POSTGRES_USER: ${POSTGRES_USER:-routevana_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-routevana_local_dev}
+    ports:
+      - "5432:5432"
+    volumes:
+      - routevana_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-routevana_user} -d ${POSTGRES_DB:-routevana}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+    env_file:
+      - ../.env
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-routevana_user}:${POSTGRES_PASSWORD:-routevana_local_dev}@postgis:5432/${POSTGRES_DB:-routevana}
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgis:
+        condition: service_healthy
+
+  dashboards:
+    image: nginx:1.27-alpine
+    ports:
+      - "4173:80"
+    volumes:
+      - ../operator_dashboard:/usr/share/nginx/html/fleet:ro
+      - ../city_dashboard:/usr/share/nginx/html/city:ro
+      - ../assets:/usr/share/nginx/html/assets:ro
+      - ./nginx/dashboards.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - api
+
+volumes:
+  routevana_pgdata:

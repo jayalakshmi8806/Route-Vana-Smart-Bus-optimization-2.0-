@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 140" width="520" height="140" role="img" aria-label="RouteVana primary logo">
+  <defs>
+    <linearGradient id="rv-primary-grad" x1="20" y1="112" x2="112" y2="28" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#173B65"/>
+      <stop offset="55%" stop-color="#25B779"/>
+      <stop offset="100%" stop-color="#25B779"/>
+    </linearGradient>
+  </defs>
+  <!-- Emblem -->
+  <g transform="translate(10, 6)">
+    <path d="M 34 102 L 34 40 C 34 29 43 22 54 22 L 72 22 C 89 22 98 32 98 46 C 98 60 88 70 72 70 L 34 70"
+          fill="none" stroke="url(#rv-primary-grad)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 56 70 L 95 102"
+          fill="none" stroke="#25B779" stroke-width="14" stroke-linecap="round"/>
+    <circle cx="34" cy="102" r="9" fill="#173B65" stroke="#FFFFFF" stroke-width="3.5"/>
+    <circle cx="34" cy="70" r="8" fill="#FFFFFF" stroke="#102D2B" stroke-width="4"/>
+    <circle cx="95" cy="102" r="9" fill="#25B779" stroke="#FFFFFF" stroke-width="3.5"/>
+  </g>
+  <!-- Wordmark -->
+  <text x="148" y="76" font-family="'Space Grotesk', 'Segoe UI', Arial, sans-serif" font-size="48" font-weight="700" letter-spacing="-1">
+    <tspan fill="#102D2B">Route</tspan><tspan fill="#25B779">Vana</tspan>
+  </text>
+  <text x="150" y="106" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-size="14" font-weight="600" letter-spacing="2.4" fill="#173B65">
+    MOVE SMARTER. MOVE GREENER.
+  </text>
+</svg>

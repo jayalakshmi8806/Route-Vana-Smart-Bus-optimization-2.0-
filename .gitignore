@@ -1,0 +1,71 @@
+# Databases (local dev SQLite files)
+*.db
+*.sqlite
+*.sqlite3
+
+# Environment & Secrets (never commit real credentials)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*serviceAccount*.json
+*firebase-adminsdk*.json
+google-services.json
+GoogleService-Info.plist
+
+# Python & AI/ML
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+mlruns/
+*.pt
+*.pth
+*.h5
+*.onnx
+*.pkl
+ai_engine/data/raw/
+ai_engine/data/processed/
+
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+mobile/passenger_app/build/
+mobile/passenger_app/.dart_tool/
+mobile/passenger_app/ios/Pods/
+mobile/passenger_app/android/.gradle/
+mobile/passenger_app/android/local.properties
+mobile/passenger_app/ios/Flutter/ephemeral/
+mobile/passenger_app/ios/Flutter/Generated.xcconfig
+mobile/passenger_app/ios/Flutter/flutter_export_environment.sh
+*.iml
+
+# Node / Web Dashboards
+node_modules/
+operator_dashboard/dist/
+operator_dashboard/build/
+city_dashboard/dist/
+city_dashboard/build/
+.next/
+
+# Firebase & Logs
+.firebase/
+firebase-debug.log
+firestore-debug.log
+*.log
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

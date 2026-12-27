@@ -1,0 +1,108 @@
+/**
+ * Clearly labelled sample preview dataset for offline/unauthenticated City Dashboard inspection.
+ */
+
+export const SAMPLE_CITY_STATE = {
+  isSamplePreview: true,
+  analytics: {
+    total_operators: 2,
+    active_operators: 2,
+    total_routes: 3,
+    total_stops: 8,
+    total_vehicles: 8,
+    active_vehicles: 7,
+    ev_vehicles: 5,
+    ev_fleet_share_percent: 62.5,
+    device_gps_count: 1,
+    simulated_gps_count: 2,
+    tickets_issued: 128,
+    confirmed_payments_total: 236.5,
+    total_ev_energy_kwh: 412.8,
+    estimated_network_co2_avoided_kg: 189.4,
+    emission_estimate_note:
+      "Sample Preview — Modelled estimate based on documented DEFRA/IEA bus vs. single-occupancy car emission factors; not a direct sensor measurement.",
+    live_vehicles: [
+      {
+        vehicle_id: "veh-1",
+        bus_code: "EV-101",
+        route_code: "EV-12",
+        is_ev: true,
+        latitude: 12.9762,
+        longitude: 77.5713,
+        speed_kmh: 27.5,
+        next_stop_name: "Civic Plaza North",
+        occupancy_level: "MODERATE",
+        is_simulated: false,
+      },
+      {
+        vehicle_id: "veh-2",
+        bus_code: "EV-104",
+        route_code: "EV-12",
+        is_ev: true,
+        latitude: 12.984,
+        longitude: 77.614,
+        speed_kmh: 31.2,
+        next_stop_name: "Green Tech Park",
+        occupancy_level: "LOW",
+        is_simulated: true,
+      },
+      {
+        vehicle_id: "veh-3",
+        bus_code: "RV-202",
+        route_code: "R-04",
+        is_ev: false,
+        latitude: 12.969,
+        longitude: 77.572,
+        speed_kmh: 19.0,
+        next_stop_name: "Metro Hospital",
+        occupancy_level: "HIGH",
+        is_simulated: true,
+      },
+    ],
+    traffic_segments: [
+      { route_code: "EV-12", route_name: "Central Station — Tech Park Express", congestion_level: "LOW", average_speed_kmh: 29.5, predicted_delay_minutes: 1.5, data_source: "estimated" },
+      { route_code: "R-04", route_name: "Harbor Terminal — Metro Hospital", congestion_level: "MODERATE", average_speed_kmh: 20.1, predicted_delay_minutes: 4.5, data_source: "estimated" },
+      { route_code: "C-08", route_name: "Ring Road Crosstown", congestion_level: "HEAVY", average_speed_kmh: 13.4, predicted_delay_minutes: 9.0, data_source: "estimated" },
+    ],
+    route_performance: [
+      { route_code: "EV-12", route_name: "Central Station — Tech Park Express", active_buses: 3, tickets_issued: 64, avg_occupancy_pct: 58, latest_congestion_level: "LOW" },
+      { route_code: "R-04", route_name: "Harbor Terminal — Metro Hospital", active_buses: 2, tickets_issued: 41, avg_occupancy_pct: 74, latest_congestion_level: "MODERATE" },
+      { route_code: "C-08", route_name: "Ring Road Crosstown", active_buses: 2, tickets_issued: 23, avg_occupancy_pct: 49, latest_congestion_level: "HEAVY" },
+    ],
+  },
+  demand: {
+    data_source: "sample_telemetry_workflow",
+    peak_hours: [8, 9, 18],
+    high_demand_stops: ["Central Station Bay A", "University Gate"],
+    low_demand_routes: ["C-08"],
+    underutilized_routes: ["C-08"],
+    overcrowding_alerts: ["Route R-04 approaching 85% capacity during 08:00-09:00 peak"],
+    recommendations: [
+      "Shift 1 EV coach from C-08 midday window to R-04 morning peak.",
+      "Maintain 12-minute headways on EV-12 between 08:00 and 10:00.",
+    ],
+  },
+  evAnalytics: {
+    total_fleet_vehicles: 8,
+    total_ev_vehicles: 5,
+    ev_fleet_share_percent: 62.5,
+    active_ev_available: 4,
+    charging_ev_count: 1,
+    total_energy_kwh: 412.8,
+    total_ev_distance_km: 342.0,
+    avg_kwh_per_km: 1.207,
+  },
+  operators: [
+    { operator_id: "op-1", agency_name: "Metro Transit Ops", license_number: "LIC-MTO-01", region_code: "METRO-CORE", is_active: true, vehicle_count: 5, ev_count: 4, active_vehicle_count: 4 },
+    { operator_id: "op-2", agency_name: "Harbor Green Coaches", license_number: "LIC-HGC-02", region_code: "HARBOR-SOUTH", is_active: true, vehicle_count: 3, ev_count: 1, active_vehicle_count: 3 },
+  ],
+  alerts: [
+    {
+      id: "alert-1",
+      category: "SERVICE_ALERT",
+      title: "Ring Road Corridor Work",
+      body: "Expect 6-9 min delays on Route C-08 near East Junction until 19:00.",
+      created_at: "2026-12-13T11:30:00Z",
+    },
+  ],
+};

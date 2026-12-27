@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="RouteVana app icon">
+  <defs>
+    <linearGradient id="rv-app-bg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#102D2B"/>
+      <stop offset="100%" stop-color="#173B65"/>
+    </linearGradient>
+    <linearGradient id="rv-app-route" x1="120" y1="400" x2="400" y2="110" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="48%" stop-color="#25B779"/>
+      <stop offset="100%" stop-color="#25B779"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="512" height="512" rx="112" fill="url(#rv-app-bg)"/>
+  <!-- Subtle background grid contour -->
+  <circle cx="256" cy="256" r="196" fill="none" stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="4"/>
+  <g transform="translate(64, 64) scale(3)">
+    <path d="M 34 102 L 34 40 C 34 29 43 22 54 22 L 72 22 C 89 22 98 32 98 46 C 98 60 88 70 72 70 L 34 70"
+          fill="none" stroke="url(#rv-app-route)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 56 70 L 95 102"
+          fill="none" stroke="#25B779" stroke-width="14" stroke-linecap="round"/>
+    <circle cx="34" cy="102" r="9" fill="#FFFFFF" stroke="#102D2B" stroke-width="3.5"/>
+    <circle cx="34" cy="70" r="8" fill="#102D2B" stroke="#FFFFFF" stroke-width="4"/>
+    <circle cx="95" cy="102" r="9" fill="#25B779" stroke="#102D2B" stroke-width="3.5"/>
+  </g>
+</svg>

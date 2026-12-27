@@ -1,0 +1,51 @@
+name: RouteVana CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  backend-and-security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install backend & AI engine dependencies
+        run: |
+          pip install --upgrade pip
+          pip install -r backend/requirements.txt -r ai_engine/requirements.txt pillow
+      - name: Run security & Firestore hygiene audit
+        run: python scripts/security_audit.py
+      - name: Validate Phase 1 design system & brand assets
+        run: python scripts/validate_phase1.py
+      - name: Run FastAPI & E2E pytest suite
+        working-directory: backend
+        run: pytest
+
+  web-dashboards:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Run Fleet & City Dashboard unit tests
+        run: node --test operator_dashboard/tests/*.test.js city_dashboard/tests/*.test.js
+
+  flutter-passenger-app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Install dependencies, analyze, and test
+        working-directory: mobile/passenger_app
+        run: |
+          flutter pub get
+          flutter analyze --no-fatal-infos
+          flutter test

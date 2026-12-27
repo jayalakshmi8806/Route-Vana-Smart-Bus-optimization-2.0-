@@ -1,0 +1,315 @@
+rules_version = '2';
+
+// ===============================================================
+// RouteVana 2.0 — Cloud Firestore Security Rules (Prototype)
+// ===============================================================
+//
+// Primary relational data (users, fleet, routes, stops, tickets,
+// payments, eco_points) resides in PostgreSQL/PostGIS.
+// Cloud Firestore is used strictly for low-latency real-time
+// operational state.
+//
+// Authority Source:
+//   - Custom claims on Firebase Auth ID token:
+//     request.auth.token.role in ['passenger', 'driver', 'operator', 'admin']
+//   - Client-supplied role fields in Firestore documents are NEVER trusted.
+//   - Backend Firebase Admin SDK operations bypass these rules.
+//
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// 1. Collection: vehicle_locations
+//    Document ID: {vehicleId} (must match vehicle_id field)
+//    Fields:
+//      - vehicle_id: string (required, 1..128 chars, immutable for drivers, == vehicleId)
+//      - route_id: string | null (optional, 1..128 chars if non-null)
+//      - operator_id: string (required, 1..128 chars, immutable for drivers)
+//      - driver_uid: string (required, 1..128 chars, immutable for drivers;
+//                            must equal request.auth.uid for driver writes)
+//      - latitude: number (required, -90.0 .. 90.0)
+//      - longitude: number (required, -180.0 .. 180.0)
+//      - speed_kmh: number (required, 0.0 .. 250.0)
+//      - heading_deg: number | null (optional, 0.0 .. 360.0 if non-null)
+//      - next_stop_id: string | null (optional, 1..128 chars if non-null)
+//      - occupancy_level: string | null (optional, enum: EMPTY|LOW|MODERATE|MEDIUM|HIGH|FULL|UNKNOWN)
+//      - is_simulated: bool (required; must be false for driver writes)
+//      - updated_at: timestamp (required, must equal request.time)
+//
+// 2. Collection: notifications/{userId}/items
+//    Document ID: {notificationId}
+//    Fields:
+//      - title: string (required, 1..160 chars, immutable on update)
+//      - body: string (required, 1..2000 chars, immutable on update)
+//      - category: string (required, enum: SERVICE_ALERT|ARRIVAL_ALERT|TICKET|PAYMENT|REWARD|ECO_POINTS|SYSTEM|GENERAL)
+//      - is_read: bool (required; ONLY field owning user can update)
+//      - created_at: timestamp (required, == request.time on create, immutable on update)
+//
+// 3. Collection: service_alerts
+//    Document ID: {alertId}
+//    Fields:
+//      - title: string (required, 1..160 chars)
+//      - body: string (required, 1..2000 chars)
+//      - severity: string (required, enum: INFO|WARNING|CRITICAL|LOW|MEDIUM|HIGH)
+//      - route_id: string | null (optional, 1..128 chars if non-null; null for city-wide alerts)
+//      - is_active: bool (required)
+//      - created_at: timestamp (required, == request.time on create, immutable on update)
+//      - updated_at: timestamp (required, == request.time on create and update)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the request is from an authenticated Firebase user
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if authenticated user owns the target userId path
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Check if authenticated user has a specific trusted custom claim role
+    function hasRole(role) {
+      return isAuthenticated() &&
+             'role' in request.auth.token &&
+             request.auth.token.role == role;
+    }
+
+    function isAdmin() {
+      return hasRole('admin');
+    }
+
+    function isOperator() {
+      return hasRole('operator');
+    }
+
+    function isDriver() {
+      return hasRole('driver');
+    }
+
+    function isOperatorOrAdmin() {
+      return isAdmin() || isOperator();
+    }
+
+    // Validate required fields exist on the resulting document
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Enforce strict schema (reject extraneous/unexpected fields)
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Protect immutable fields on update
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // Validate required string field length
+    function validStringLength(data, field, minLen, maxLen) {
+      return data[field] is string &&
+             data[field].size() >= minLen &&
+             data[field].size() <= maxLen;
+    }
+
+    // Validate optional or nullable string field length
+    function isValidOptionalNullableString(data, field, minLen, maxLen) {
+      return !(field in data) ||
+             data[field] == null ||
+             (data[field] is string &&
+              data[field].size() >= minLen &&
+              data[field].size() <= maxLen);
+    }
+
+    // Validate required numeric range (accepts int or float)
+    function isValidNumberRange(data, field, minVal, maxVal) {
+      return data[field] is number &&
+             data[field] >= minVal &&
+             data[field] <= maxVal;
+    }
+
+    // Validate optional or nullable numeric range
+    function isValidOptionalNullableNumberRange(data, field, minVal, maxVal) {
+      return !(field in data) ||
+             data[field] == null ||
+             (data[field] is number &&
+              data[field] >= minVal &&
+              data[field] <= maxVal);
+    }
+
+    // ===============================================================
+    // Domain Validators (Used on BOTH create and update)
+    // ===============================================================
+
+    function isValidOccupancyLevel(data) {
+      let allowedLevels = [
+        'EMPTY', 'LOW', 'MODERATE', 'MEDIUM', 'HIGH', 'FULL', 'UNKNOWN',
+        'empty', 'low', 'moderate', 'medium', 'high', 'full', 'unknown'
+      ];
+      return !('occupancy_level' in data) ||
+             data.occupancy_level == null ||
+             (data.occupancy_level is string && data.occupancy_level in allowedLevels);
+    }
+
+    function isValidVehicleLocation(vehicleId) {
+      let data = request.resource.data;
+      let requiredFields = [
+        'vehicle_id', 'operator_id', 'driver_uid',
+        'latitude', 'longitude', 'speed_kmh',
+        'is_simulated', 'updated_at'
+      ];
+      let allowedFields = [
+        'vehicle_id', 'route_id', 'operator_id', 'driver_uid',
+        'latitude', 'longitude', 'speed_kmh', 'heading_deg',
+        'next_stop_id', 'occupancy_level', 'is_simulated', 'updated_at'
+      ];
+      return hasRequiredFields(requiredFields) &&
+             hasOnlyAllowedFields(allowedFields) &&
+             validStringLength(data, 'vehicle_id', 1, 128) &&
+             data.vehicle_id == vehicleId &&
+             isValidOptionalNullableString(data, 'route_id', 1, 128) &&
+             validStringLength(data, 'operator_id', 1, 128) &&
+             validStringLength(data, 'driver_uid', 1, 128) &&
+             isValidNumberRange(data, 'latitude', -90.0, 90.0) &&
+             isValidNumberRange(data, 'longitude', -180.0, 180.0) &&
+             isValidNumberRange(data, 'speed_kmh', 0.0, 250.0) &&
+             isValidOptionalNullableNumberRange(data, 'heading_deg', 0.0, 360.0) &&
+             isValidOptionalNullableString(data, 'next_stop_id', 1, 128) &&
+             isValidOccupancyLevel(data) &&
+             data.is_simulated is bool &&
+             data.updated_at is timestamp &&
+             data.updated_at == request.time;
+    }
+
+    function isValidNotification() {
+      let data = request.resource.data;
+      let requiredFields = ['title', 'body', 'category', 'is_read', 'created_at'];
+      let allowedCategories = [
+        'SERVICE_ALERT', 'ARRIVAL_ALERT', 'TICKET', 'PAYMENT',
+        'REWARD', 'ECO_POINTS', 'SYSTEM', 'GENERAL'
+      ];
+      return hasRequiredFields(requiredFields) &&
+             hasOnlyAllowedFields(requiredFields) &&
+             validStringLength(data, 'title', 1, 160) &&
+             validStringLength(data, 'body', 1, 2000) &&
+             data.category is string &&
+             data.category in allowedCategories &&
+             data.is_read is bool &&
+             data.created_at is timestamp;
+    }
+
+    function isValidServiceAlert() {
+      let data = request.resource.data;
+      let requiredFields = [
+        'title', 'body', 'severity', 'is_active', 'created_at', 'updated_at'
+      ];
+      let allowedFields = [
+        'title', 'body', 'severity', 'route_id',
+        'is_active', 'created_at', 'updated_at'
+      ];
+      let allowedSeverities = [
+        'INFO', 'WARNING', 'CRITICAL', 'LOW', 'MEDIUM', 'HIGH',
+        'info', 'warning', 'critical', 'low', 'medium', 'high'
+      ];
+      return hasRequiredFields(requiredFields) &&
+             hasOnlyAllowedFields(allowedFields) &&
+             validStringLength(data, 'title', 1, 160) &&
+             validStringLength(data, 'body', 1, 2000) &&
+             data.severity is string &&
+             data.severity in allowedSeverities &&
+             isValidOptionalNullableString(data, 'route_id', 1, 128) &&
+             data.is_active is bool &&
+             data.created_at is timestamp &&
+             data.updated_at is timestamp;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // 1. Live Vehicle GPS Locations
+    // - Read: Any authenticated user (passenger, driver, operator, admin)
+    // - Create: Admin, or assigned driver (driver_uid == auth.uid, is_simulated == false)
+    // - Update: Admin, or assigned driver (cannot change vehicle_id, operator_id, driver_uid, or forge is_simulated)
+    // - Delete: Admin only
+    match /vehicle_locations/{vehicleId} {
+      allow read: if isAuthenticated();
+
+      allow create: if isValidVehicleLocation(vehicleId) &&
+                       (
+                         isAdmin() ||
+                         (isDriver() &&
+                          request.resource.data.driver_uid == request.auth.uid &&
+                          request.resource.data.is_simulated == false)
+                       );
+
+      allow update: if isValidVehicleLocation(vehicleId) &&
+                       (
+                         isAdmin() ||
+                         (isDriver() &&
+                          resource.data.driver_uid == request.auth.uid &&
+                          areImmutableFieldsUnchanged(['vehicle_id', 'operator_id', 'driver_uid']) &&
+                          request.resource.data.is_simulated == false)
+                       );
+
+      allow delete: if isAdmin();
+    }
+
+    // 2. User Notifications Subcollection
+    // - Read: Owning user (auth.uid == userId) or Admin
+    // - Create/Delete: Admin (or backend Admin SDK, which bypasses rules)
+    // - Update: Owning user may ONLY mutate 'is_read' (and remains a valid notification); Admin may update non-created_at fields
+    match /notifications/{userId}/items/{notificationId} {
+      allow read: if isOwner(userId) || isAdmin();
+
+      allow create: if isAdmin() &&
+                       isValidNotification() &&
+                       request.resource.data.created_at == request.time;
+
+      allow update: if isValidNotification() &&
+                       areImmutableFieldsUnchanged(['created_at']) &&
+                       (
+                         isAdmin() ||
+                         (isOwner(userId) &&
+                          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['is_read']))
+                       );
+
+      allow delete: if isAdmin();
+    }
+
+    // 3. Public Transit Service Alerts (City-wide / Route-wide)
+    // - Read: Any authenticated user
+    // - Create/Update: Operator or Admin with strict schema and timestamp enforcement
+    // - Delete: Admin only (operators deactivate alerts via is_active = false)
+    match /service_alerts/{alertId} {
+      allow read: if isAuthenticated();
+
+      allow create: if isOperatorOrAdmin() &&
+                       isValidServiceAlert() &&
+                       request.resource.data.created_at == request.time &&
+                       request.resource.data.updated_at == request.time;
+
+      allow update: if isOperatorOrAdmin() &&
+                       isValidServiceAlert() &&
+                       areImmutableFieldsUnchanged(['created_at']) &&
+                       request.resource.data.updated_at == request.time;
+
+      allow delete: if isAdmin();
+    }
+
+    // ===============================================================
+    // Default Deny-All Fallback
+    // ===============================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

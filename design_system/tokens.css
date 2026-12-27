@@ -1,0 +1,47 @@
+/* RouteVana 2.0 — Web Design Tokens (Fleet & City Dashboards) */
+
+:root {
+  /* Core Brand Colors */
+  --rv-deep-forest: #102D2B;
+  --rv-eco-green: #25B779;
+  --rv-mobility-blue: #173B65;
+  --rv-cloud-mist: #F2F6F4;
+  --rv-white: #FFFFFF;
+
+  /* Semantic Light Theme */
+  --rv-bg: var(--rv-cloud-mist);
+  --rv-surface: var(--rv-white);
+  --rv-text-primary: var(--rv-deep-forest);
+  --rv-text-muted: #4B6360;
+  --rv-border: #D6E2DC;
+
+  /* Status Colors */
+  --rv-status-low: #25B779;
+  --rv-status-moderate: #F59E0B;
+  --rv-status-heavy: #DC2626;
+  --rv-status-info: #173B65;
+
+  /* Typography */
+  --rv-font-heading: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --rv-font-body: 'Inter', system-ui, -apple-system, sans-serif;
+
+  /* Radii & Spacing */
+  --rv-radius-sm: 8px;
+  --rv-radius-md: 12px;
+  --rv-radius-lg: 16px;
+  --rv-radius-xl: 24px;
+  --rv-space-1: 4px;
+  --rv-space-2: 8px;
+  --rv-space-3: 12px;
+  --rv-space-4: 16px;
+  --rv-space-6: 24px;
+  --rv-space-8: 32px;
+}
+
+[data-theme='dark'] {
+  --rv-bg: var(--rv-deep-forest);
+  --rv-surface: #163B38;
+  --rv-text-primary: var(--rv-white);
+  --rv-text-muted: #B3C7C3;
+  --rv-border: #244F4B;
+}

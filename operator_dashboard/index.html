@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RouteVana Fleet — Operator Dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/brand/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand-header">
+        <div class="brand-badge">
+          <svg width="24" height="24" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <path d="M16 50V14H35C44 14 49 19 49 27C49 34 44 38 35 38H24L47 50" stroke="#25B779" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="16" cy="50" r="4" fill="#FFFFFF"/>
+            <circle cx="47" cy="50" r="4" fill="#25B779"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">RouteVana Fleet</div>
+          <div class="brand-subtitle">Move Smarter. Move Greener.</div>
+        </div>
+      </div>
+      <nav id="navList" class="nav-list" aria-label="Fleet Navigation"></nav>
+      <div style="margin-top:auto;font-size:0.78rem;color:#9EDEC1;opacity:0.9">
+        RBAC: Operator &amp; Admin scoped via FastAPI Bearer verification.
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div>
+          <h2>Fleet Operations Control</h2>
+        </div>
+        <div class="connection-bar">
+          <input id="apiUrlInput" class="input" value="http://127.0.0.1:8000" aria-label="Backend API URL" />
+          <input id="tokenInput" class="input" type="password" placeholder="Operator / Admin Bearer Token" aria-label="Bearer Token" />
+          <button id="connectBtn" class="btn btn-primary" type="button">Connect Live</button>
+          <button id="themeToggleBtn" class="btn btn-outline" type="button">Theme</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <div class="provenance-banner">
+          <span id="statusText">Loading RouteVana Fleet...</span>
+          <span id="provenanceBadge" class="pill pill-amber">SAMPLE PREVIEW</span>
+        </div>
+        <div id="viewContainer"></div>
+      </main>
+    </div>
+  </div>
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>

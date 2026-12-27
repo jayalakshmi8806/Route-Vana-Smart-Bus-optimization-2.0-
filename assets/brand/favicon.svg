@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="RouteVana favicon">
+  <rect x="0" y="0" width="64" height="64" rx="14" fill="#102D2B"/>
+  <path d="M 18 50 L 18 20 C 18 15 22 12 27 12 L 36 12 C 44 12 49 17 49 24 C 49 31 44 35 36 35 L 25 35"
+        fill="none" stroke="#25B779" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 31 35 L 47 50"
+        fill="none" stroke="#FFFFFF" stroke-width="7.5" stroke-linecap="round"/>
+  <circle cx="18" cy="50" r="4.5" fill="#FFFFFF"/>
+  <circle cx="47" cy="50" r="4.5" fill="#25B779"/>
+</svg>

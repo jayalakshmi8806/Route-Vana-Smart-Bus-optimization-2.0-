@@ -1,0 +1,48 @@
+{
+  "model_version": "lstm-arrival-v1",
+  "trained_at": "2026-12-13T14:51:37.837298+00:00",
+  "is_experimental": true,
+  "trained_on_sample_data": true,
+  "seq_len": 6,
+  "epochs": 25,
+  "train_sequences": 3208,
+  "val_sequences": 792,
+  "final_train_loss": 0.2646,
+  "eda": {
+    "row_count_raw": 4033,
+    "row_count_clean": 4030,
+    "duplicates_removed": 1,
+    "outliers_removed": 2,
+    "missing_values_repaired": 2,
+    "routes_present": [
+      "EV-12",
+      "EV-22",
+      "R-04"
+    ],
+    "date_range": {
+      "start": "2026-11-01T06:00:00+00:00",
+      "end": "2026-11-21T21:45:00+00:00"
+    },
+    "mean_actual_arrival_minutes": 8.198,
+    "mean_speed_kmh": 33.163,
+    "top_congestion_hours_utc": [
+      8,
+      17,
+      18
+    ],
+    "is_sample_data": true
+  },
+  "validation_metrics": {
+    "lstm": {
+      "mae_minutes": 1.0887,
+      "rmse_minutes": 1.3448,
+      "mape_percent": 12.86
+    },
+    "baseline_speed_distance": {
+      "mae_minutes": 2.0194,
+      "rmse_minutes": 2.4374,
+      "mape_percent": 23.98
+    },
+    "mae_improvement_minutes": 0.9307
+  }
+}

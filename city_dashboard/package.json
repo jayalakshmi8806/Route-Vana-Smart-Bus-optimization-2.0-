@@ -1,0 +1,11 @@
+{
+  "name": "routevana-city-dashboard",
+  "version": "2.0.0",
+  "description": "RouteVana City — Smart-City Administration & Mobility Analytics Dashboard",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "serve": "node ../scripts/serve_dashboard.mjs --dir . --port 4174"
+  }
+}

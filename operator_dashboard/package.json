@@ -1,0 +1,11 @@
+{
+  "name": "routevana-fleet-dashboard",
+  "version": "2.0.0",
+  "description": "RouteVana Fleet — Transportation Operator Dashboard",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "serve": "node ../scripts/serve_dashboard.mjs --dir . --port 4173"
+  }
+}

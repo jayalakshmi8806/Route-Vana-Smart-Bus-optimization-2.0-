@@ -1,0 +1,18 @@
+{
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "hosting": [
+    {
+      "target": "fleet",
+      "public": "../operator_dashboard",
+      "ignore": ["**/.*", "**/node_modules/**", "**/tests/**"]
+    },
+    {
+      "target": "city",
+      "public": "../city_dashboard",
+      "ignore": ["**/.*", "**/node_modules/**", "**/tests/**"]
+    }
+  ]
+}
